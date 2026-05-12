@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYSTEM_OVERRIDE_RUNNING</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: black;
+        overflow: hidden;
+        color: #0f0;
+        font-family: 'Courier New', Courier, monospace;
+    }
+    
+    canvas {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+    }
+    
+    #ui-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 10;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    
+    .panel {
+        background: rgba(0, 15, 0, 0.85);
+        border: 1px solid #0f0;
+        margin: 30px;
+        padding: 25px;
+        box-shadow: 0 0 15px #0f0, inset 0 0 10px rgba(0, 255, 0, 0.5);
+        overflow: hidden;
+        backdrop-filter: blur(4px);
+    }
+    
+    #console {
+        width: 45%;
+        height: 55vh;
+        font-size: 15px;
+        text-shadow: 0 0 4px #0f0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+    
+    .log-line {
+        margin: 3px 0;
+        opacity: 0.85;
+        word-break: break-all;
+    }
+    
+    .log-line:last-child {
+        color: #fff;
+        text-shadow: 0 0 8px #fff;
+    }
+    
+    #status {
+        position: absolute;
+        top: 30px;
+        right: 30px;
+        width: 350px;
+        text-align: right;
+    }
+    
+    .hud-text {
+        font-size: 22px;
+        font-weight: bold;
+        text-shadow: 0 0 8px #0f0;
+        margin-bottom: 12px;
+        letter-spacing: 2px;
+    }
+    
+    .scanning-bar {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: #0f0;
+        box-shadow: 0 0 20px 5px #0f0;
+        z-index: 20;
+        pointer-events: none;
+        animation: scan 3s infinite linear;
+    }
+    
+    @keyframes scan {
+        0% { top: -10px; opacity: 0; }
+        10% { opacity: 0.8; }
+        90% { opacity: 0.8; }
+        100% { top: 105vh; opacity: 0; }
+    }
+    
+    .target-box {
+        position: absolute;
+        top: 50%;
+        left: 70%;
+        width: 300px;
+        height: 300px;
+        transform: translate(-50%, -50%);
+        border: 2px solid rgba(0, 255, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .target-box::before, .target-box::after {
+        content: '';
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        border: 3px solid #0f0;
+    }
+
+    .target-box::before {
+        top: -3px; left: -3px;
+        border-right: none; border-bottom: none;
+    }
+
+    .target-box::after {
+        bottom: -3px; right: -3px;
+        border-left: none; border-top: none;
+    }
+
+    .corners-tr-bl::before {
+        content: ''; position: absolute;
+        top: -3px; right: -3px; width: 30px; height: 30px;
+        border: 3px solid #0f0; border-left: none; border-bottom: none;
+    }
+
+    .corners-tr-bl::after {
+        content: ''; position: absolute;
+        bottom: -3px; left: -3px; width: 30px; height: 30px;
+        border: 3px solid #0f0; border-right: none; border-top: none;
+    }
+
+    .spinner {
+        width: 140px;
+        height: 140px;
+        border: 3px solid transparent;
+        border-top: 3px solid #0f0;
+        border-right: 3px solid #0f0;
+        border-radius: 50%;
+        animation: spin 1.5s infinite linear;
+        box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+        position: relative;
+    }
+    
+    .spinner-inner {
+        width: 100px;
+        height: 100px;
+        border: 2px dashed #0f0;
+        border-radius: 50%;
+        animation: spin-reverse 3s infinite linear;
+        position: absolute;
+        top: 17px;
+        left: 17px;
+    }
+
+    .spinner-core {
+        width: 60px;
+        height: 60px;
+        background: rgba(0, 255, 0, 0.2);
+        border-radius: 50%;
+        position: absolute;
+        top: 37px;
+        left: 37px;
+        box-shadow: 0 0 15px #0f0;
+        animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes spin-reverse { 100% { transform: rotate(-360deg); } }
+    @keyframes pulse { 0% { opacity: 0.5; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1.1); } }
+    
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="scanning-bar"></div>
+
+<div id="ui-layer">
+    <div id="status" class="panel">
+        <div class="hud-text">SYSTEM STATUS: OVERRIDE</div>
+        <div class="hud-text" style="color: #ff3333; text-shadow: 0 0 8px #ff3333;">UNAUTHORIZED ACCESS</div>
+        <hr style="border-color: #0f0; margin: 15px 0;">
+        <div style="margin-bottom: 5px;">UPLINK: <span style="color: #fff">SECURE_TUNNEL_ACTIVE</span></div>
+        <div style="margin-bottom: 5px;">NODE: <span style="color: #fff">ALPHA-7_PROXY</span></div>
+        <div style="margin-bottom: 5px;">THREAT LEVEL: <span style="color: #ff3333; font-weight:bold;">CRITICAL</span></div>
+        <div>MEM: <span id="mem-val">4096</span> TB / CLUSTER ALLOCATED</div>
+    </div>
+    
+    <div id="console" class="panel">
+        <div id="output"></div>
+    </div>
+    
+    <div class="target-box">
+        <div class="corners-tr-bl"></div>
+        <div class="spinner">
+            <div class="spinner-inner"></div>
+            <div class="spinner-core"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Matrix Rain Effect
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const katakana = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ';
+    const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const nums = '0123456789';
+    const special = '@#$%^&*()';
+    const alphabet = katakana + latin + nums + special;
+
+    const fontSize = 16;
+    const columns = Math.floor(canvas.width / fontSize);
+
+    const rainDrops = [];
+    for( let x = 0; x < columns; x++ ) {
+        rainDrops[x] = Math.random() * canvas.height / fontSize; // Random start to avoid top-drop sync
+    }
+
+    const draw = () => {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.07)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.font = fontSize + 'px monospace';
+
+        for(let i = 0; i < rainDrops.length; i++) {
+            const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+            
+            // Randomly highlight characters in white
+            if (Math.random() > 0.95) {
+                ctx.fillStyle = '#FFF';
+            } else {
+                ctx.fillStyle = '#0F0';
+            }
+
+            ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+            if(rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975){
+                rainDrops[i] = 0;
+            }
+            rainDrops[i]++;
+        }
+    };
+    setInterval(draw, 35);
+
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+
+    // Hacker Console Effect
+    const output = document.getElementById('output');
+    const logs = [
+        "Connecting to central mainframe...",
+        "Bypassing security protocols [SHA-256]...",
+        "Accessing encrypted neural net...",
+        "Downloading access codes [█████████]...",
+        "Root privilege escalated.",
+        "Decrypting satellite payload...",
+        "Injecting packet stream... SUCCESS",
+        "Proxy firewall breached in sector 4.",
+        "Data extraction in progress...",
+        "Copying sensitive_data.tar.gz...",
+        "Establishing P2P stealth tunnel...",
+        "Hash matched. Executing zero-day exploit...",
+        "System override successful.",
+        "Rerouting power to main thrusters...",
+        "Overwriting logs to hide tracks..."
+    ];
+    
+    function generateHexStr(length) {
+        let result = '';
+        const characters = '0123456789ABCDEF';
+        for (let i = 0; i < length; i++) {
+            result += characters.charAt(Math.floor(Math.random() * characters.length));
+        }
+        return result;
+    }
+
+    function addLog() {
+        const line = document.createElement('div');
+        line.className = 'log-line';
+        
+        const timestamp = new Date().toISOString().split('T')[1].slice(0, -1);
+        const randHex = generateHexStr(8);
+        const opCode = generateHexStr(4);
+        
+        const logText = logs[Math.floor(Math.random() * logs.length)];
+        line.innerHTML = `<span style="color:#55ff55">[${timestamp}]</span> <span style="color:#aaaaaa">[0x${randHex}]</span> <span style="color:#ffffff">&lt;OP:${opCode}&gt;</span> ${logText}`;
+        
+        output.appendChild(line);
+        
+        if (output.childElementCount > 30) {
+            output.removeChild(output.firstChild);
+        }
+        
+        // Random memory fluctuation
+        document.getElementById('mem-val').innerText = (4096 + Math.random() * 512).toFixed(2);
+        
+        setTimeout(addLog, Math.random() * 300 + 50);
+    }
+
+    // Initial burst
+    for(let i=0; i<15; i++) {
+        addLog();
+    }
+    addLog();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Videos originales / fuentes (no usados en web)
+*.mov
+showcaase extendendido.mp4
+showcase cambios abril.mp4
+showcase cambios abril ligero.mp4
+phone render dashboard.mp4
+phone render dashboard actualizado.mp4
+Copia de checklist loop.mp4
+Copia de encuestas loop.mp4
+example phones controlify screen ui actualizada 30 marzo.mp4
+cocinero en cocina.mp4
+cocinero mise en placwe.mp4
+dueño casa.mp4
+hostess tablet.mp4
+hostess tablet en mano.mp4
+mesera celular.mp4
+kling_20260402_Image_to_Video_Two_smartp_867_0.mp4
+video gerente con queja de mesa.mp4
+
+# OS
+.DS_Store
+
+# Local config
+.claude/
+.vercel/
