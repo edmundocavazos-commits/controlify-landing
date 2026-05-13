@@ -1406,10 +1406,18 @@
 
         .tiers-table td.price {
             font-weight: 600;
-            color: #fff;
+            color: rgba(255,255,255,0.55);
+            text-decoration: line-through;
+            text-decoration-color: rgba(255,255,255,0.25);
         }
 
-        .tiers-table td.costo {
+        .tiers-table td.launch {
+            font-weight: 700;
+            color: var(--blue);
+            font-size: 15px;
+        }
+
+        .tiers-table td.usd {
             font-weight: 400;
             color: var(--gray);
         }
@@ -2609,10 +2617,16 @@
         }
 
         body.light .tiers-table td.price {
-            color: #1d1d1f;
+            color: rgba(0,0,0,0.35);
+            text-decoration: line-through;
+            text-decoration-color: rgba(0,0,0,0.2);
         }
 
-        body.light .tiers-table td.costo {
+        body.light .tiers-table td.launch {
+            color: var(--blue);
+        }
+
+        body.light .tiers-table td.usd {
             color: rgba(0, 0, 0, 0.4);
         }
 
@@ -3690,8 +3704,9 @@
                     <tr>
                         <th data-i18n="th-tier">Tier</th>
                         <th data-i18n="th-users">Usuarios</th>
-                        <th data-i18n="th-price">Precio / mes</th>
-                        <th data-i18n="th-cost">Costo / emp</th>
+                        <th data-i18n="th-price">Precio actual</th>
+                        <th data-i18n="th-launch">Precio lanzamiento (-35%)</th>
+                        <th data-i18n="th-usd">USD aprox</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -3699,49 +3714,57 @@
                         <td><span class="tier-num">1</span></td>
                         <td data-i18n="tier-up-to-10">Hasta 10</td>
                         <td class="price">$2,500</td>
-                        <td class="costo">$250</td>
+                        <td class="launch">$1,625</td>
+                        <td class="usd">$93</td>
                     </tr>
                     <tr>
                         <td><span class="tier-num">2</span></td>
                         <td data-i18n="tier-up-to-20">Hasta 20</td>
                         <td class="price">$4,000</td>
-                        <td class="costo">$200</td>
+                        <td class="launch">$2,600</td>
+                        <td class="usd">$149</td>
                     </tr>
                     <tr>
                         <td><span class="tier-num">3</span></td>
                         <td data-i18n="tier-up-to-30">Hasta 30</td>
                         <td class="price">$5,250</td>
-                        <td class="costo">$175</td>
+                        <td class="launch">$3,400</td>
+                        <td class="usd">$194</td>
                     </tr>
                     <tr>
                         <td><span class="tier-num">4</span></td>
                         <td data-i18n="tier-up-to-40">Hasta 40</td>
                         <td class="price">$6,400</td>
-                        <td class="costo">$160</td>
+                        <td class="launch">$4,160</td>
+                        <td class="usd">$238</td>
                     </tr>
                     <tr>
                         <td><span class="tier-num">5</span></td>
                         <td data-i18n="tier-up-to-50">Hasta 50</td>
                         <td class="price">$7,500</td>
-                        <td class="costo">$150</td>
+                        <td class="launch">$4,875</td>
+                        <td class="usd">$279</td>
                     </tr>
                     <tr>
                         <td><span class="tier-num">6</span></td>
                         <td data-i18n="tier-up-to-60">Hasta 60</td>
                         <td class="price">$7,800</td>
-                        <td class="costo">$130</td>
+                        <td class="launch">$5,070</td>
+                        <td class="usd">$290</td>
                     </tr>
                     <tr>
                         <td><span class="tier-num">7</span></td>
                         <td data-i18n="tier-up-to-80">Hasta 80</td>
                         <td class="price">$8,400</td>
-                        <td class="costo">$105</td>
+                        <td class="launch">$5,460</td>
+                        <td class="usd">$312</td>
                     </tr>
                     <tr>
                         <td><span class="tier-num">8</span></td>
                         <td data-i18n="tier-up-to-100">Hasta 100</td>
                         <td class="price">$9,500</td>
-                        <td class="costo">$95</td>
+                        <td class="launch">$6,175</td>
+                        <td class="usd">$353</td>
                     </tr>
                 </tbody>
             </table>
